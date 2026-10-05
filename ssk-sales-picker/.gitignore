@@ -1,2 +1,4 @@
 zcli.apps.config.json
 node_modules/
+.npm-cache/
+tmp/*.zip

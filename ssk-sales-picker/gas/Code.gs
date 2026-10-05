@@ -72,7 +72,11 @@ function getScriptProperty_(name) {
  * @return {boolean}
  */
 function isSearchSalesRequest_(postObject) {
-  return postObject && postObject.action === 'searchSales';
+  const meta = postObject && postObject.meta;
+  return meta
+    && (meta.source === 'zendesk_app' || meta.source === 'zaf')
+    && meta.type === 'sales'
+    && meta.event === 'search';
 }
 
 /**

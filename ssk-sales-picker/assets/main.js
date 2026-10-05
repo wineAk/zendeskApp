@@ -200,7 +200,7 @@ const handleSearchSales = async () => {
     setStatus('');
     showView('results');
   } catch (error) {
-    console.error(error);
+    console.warn('[sales-picker] Sales search failed');
     setStatus(`エラー: ${getErrorMessage(error)}`);
   } finally {
     setSearchLoading(false);
@@ -326,9 +326,15 @@ const createSecureSettingToken = settingName => {
  * @return {Object}
  */
 const parseJsonResponse = response => {
-  return typeof response === 'string'
-    ? JSON.parse(response)
-    : response;
+  if (typeof response !== 'string') {
+    return response;
+  }
+
+  try {
+    return JSON.parse(response);
+  } catch (error) {
+    throw new Error('GASからJSON以外の応答が返されました。gasUrlとWebアプリの公開設定を確認してください。');
+  }
 };
 
 /**
@@ -647,10 +653,6 @@ const setStatus = message => {
  * @return {string}
  */
 const getErrorMessage = error => {
-  if (error && error.message) {
-    return error.message;
-  }
-
   const responseError = error?.responseJSON?.errors?.[0];
 
   if (responseError) {
@@ -659,11 +661,27 @@ const getErrorMessage = error => {
       .join(': ');
   }
 
-  if (error && error.responseText) {
-    return error.responseText;
+  const responseStatus = Number(error?.status || error?.statusCode || error?.response?.status) || 0;
+  if (error?.responseText || error?.responseHTML || responseStatus) {
+    return createGasRequestErrorMessage(responseStatus);
   }
 
-  return String(error);
+  const errorMessage = error?.message ? String(error.message) : String(error);
+  if (/<\/?(?:!doctype|html|head|body)\b/i.test(errorMessage)) {
+    return createGasRequestErrorMessage(responseStatus);
+  }
+
+  return errorMessage;
+};
+
+/**
+ * HTTPエラーから画面表示用の情報だけを作成する。
+ * @param {number} status - HTTP status。取得できない場合は0
+ * @return {string}
+ */
+const createGasRequestErrorMessage = status => {
+  const statusText = status ? `（HTTP ${status}）` : '';
+  return `GASへのリクエストに失敗しました${statusText}。gasUrlとWebアプリの公開設定を確認してください。`;
 };
 
 /**
