@@ -615,7 +615,14 @@ const setSalesCustomFields = async item => {
     ])
   );
 
-  values[ZENDESK_CUSTOM_FIELD.contactPerson] = 'ご担当者';
+  const contactPerson = await client.get(ZENDESK_CUSTOM_FIELD.contactPerson);
+  const currentContactPerson = String(
+    contactPerson[ZENDESK_CUSTOM_FIELD.contactPerson] ?? ''
+  ).trim();
+
+  if (!currentContactPerson) {
+    values[ZENDESK_CUSTOM_FIELD.contactPerson] = 'ご担当者';
+  }
 
   const filteredValues = Object.fromEntries(
     Object.entries(values).filter(([, value]) => value !== '')
