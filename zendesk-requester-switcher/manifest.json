@@ -1,0 +1,9 @@
+{
+  "name": "リクエスタ切り替え",
+  "author": { "name": "SSK", "email": "example@example.com" },
+  "defaultLocale": "ja",
+  "private": true,
+  "location": { "support": { "ticket_sidebar": { "url": "assets/iframe.html", "flexible": true } } },
+  "version": "1.0.3",
+  "frameworkVersion": "2.0"
+}
