@@ -12,6 +12,6 @@
     "update": "zcli apps:update"
   },
   "devDependencies": {
-    "@zendesk/zcli": "^2.1.0"
+    "@zendesk/zcli": "^2.5.0"
   }
 }
