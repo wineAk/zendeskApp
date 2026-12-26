@@ -80,3 +80,21 @@ test('JSON形式のGASエラーコードは画面表示に残す', () => {
 
   assert.equal(message, 'invalid_shared_secret');
 });
+
+test('フィールド反映でerrorsが返った場合は失敗にする', async () => {
+  const context = createAppContext();
+  const run = errors => {
+    context.setResult = { errors };
+    return runInNewContext(
+      `client.set = async () => setResult;
+      setSalesCustomFields({ '会社名': 'テスト社' })`,
+      context,
+    );
+  };
+
+  await assert.doesNotReject(run({}));
+  await assert.rejects(
+    run({ 'ticket.customField:custom_field_1': { message: 'denied' } }),
+    /反映できなかった項目があります.*custom_field_1/,
+  );
+});
