@@ -389,7 +389,8 @@ const handleSearchInput = () => {
  * @param {KeyboardEvent} event - keydownイベント
  */
 const handleSearchKeydown = event => {
-  if (event.key !== 'Enter') {
+  // IMEの変換確定のEnterは検索操作ではない。keyCode 229はSafari向け。
+  if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) {
     return;
   }
 

@@ -59,6 +59,22 @@ test('Sales検索payloadはmetaとsecure setting tokenを送る', () => {
   });
 });
 
+test('IME変換確定のEnterでは検索せず、通常のEnterだけで検索する', () => {
+  const context = createAppContext();
+  const prevented = runInNewContext(
+    `[{ isComposing: true, keyCode: 13 }, { isComposing: false, keyCode: 229 }, { isComposing: false, keyCode: 13 }]
+      .map(init => {
+        let prevented = false;
+        elements.searchInput.value = '';
+        handleSearchKeydown({ key: 'Enter', ...init, preventDefault: () => { prevented = true; } });
+        return prevented;
+      }).join()`,
+    context,
+  );
+
+  assert.equal(prevented, 'false,false,true');
+});
+
 test('非JSONやHTML応答は本文を返さず、HTTP statusだけを表示する', () => {
   const context = createAppContext();
   assert.throws(
