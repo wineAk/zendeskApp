@@ -633,7 +633,17 @@ const setSalesCustomFields = async item => {
     throw new Error('反映できる値がありません');
   }
 
-  return client.set(filteredValues);
+  const result = await client.set(filteredValues);
+  // ZAFは権限不足などで反映できない項目があってもresolveし、errorsで通知する。
+  const failedFields = Object.keys(result?.errors ?? {});
+
+  if (failedFields.length > 0) {
+    throw new Error(
+      `反映できなかった項目があります。フィールド設定と権限を確認してください: ${failedFields.join(', ')}`
+    );
+  }
+
+  return result;
 };
 
 /**
